@@ -1,0 +1,92 @@
+A student project that allows users to enter symptoms and receive probable conditions, recommendations, and an educational disclaimer using Google’s Gemini API for reasoning and suggestions.
+
+Features
+Flask-based Python backend
+Symptom input via web form or API
+Gemini API integration for LLM-powered advice
+User authentication and consultation history
+Educational disclaimer on all outputs
+Modular code design
+
+Setup Instructions
+Clone the repository:
+git clone https://github.com/yourusername/healthcare-symptom-checker.git
+cd healthcare-symptom-checker
+
+Set up a virtual environment:
+python -m venv venv
+source venv/bin/activate (or venv\Scripts\activate on Windows)
+
+Install dependencies:
+pip install -r requirements.txt
+
+Get a Gemini API Key:
+
+Go to https://ai.google.dev/gemini-api/docs/quickstart and generate an API key.
+
+Create a .env file in the project root and add:
+GEMINI_API_KEY=your_actual_api_key_here
+
+Run the Flask application:
+flask run
+
+Usage
+Visit http://127.0.0.1:5000 in your browser.
+
+Log in or register (if enabled), and enter symptoms.
+
+Receive a response with probable conditions, next steps, and an educational disclaimer.
+
+API Example
+POST /symptom/analyze
+Payload:
+{
+"symptoms": "Headache and sore throat for two days.",
+"age": 22,
+"gender": "female",
+"medical_history": "none"
+}
+
+Response:
+{
+"success": true,
+"analysis": "The symptoms may suggest a viral infection like common cold or flu. Monitor and seek healthcare advice if worsening.",
+"disclaimer": "For educational purposes only. Not medical advice.",
+"model_used": "gemini-2.5-flash"
+}
+
+Code Example (Gemini API Integration)
+from google import genai
+
+client = genai.Client()
+response = client.models.generate_content(
+model="gemini-2.5-flash",
+contents="Describe symptoms of fever and fatigue in adults."
+)
+print(response.text)
+
+Project Structure
+healthcare-symptom-checker/
+├── app/
+│ ├── models/
+│ ├── routes/
+│ ├── services/
+│ │ └── gemini_service.py
+│ └── utils/
+├── frontend/
+│ ├── templates/
+│ └── static/
+├── run.py
+├── requirements.txt
+├── .env
+└── README.md
+
+Attached here is a link to a video demo of the working locally hosted web application. The video shows various circumstances like unregistered login, signing up, log in, and overall functioning of the app.
+Video Link : https://drive.google.com/file/d/1SkuXGQiYueuOimi6stmSpiaabAHNiUkF/view?usp=sharing
+
+Disclaimer
+This project is for educational purposes only and does not provide medical advice, diagnosis, or treatment. Always consult a qualified healthcare provider for medical concerns.
+
+References
+Gemini API documentation: https://ai.google.dev/gemini-api/docs/quickstart
+Python SDK: https://pypi.org/project/google-genai/

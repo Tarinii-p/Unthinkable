@@ -1,0 +1,113 @@
+{% extends "base.html" %}
+{% block title %}Symptom Checker - Healthcare Symptom Checker{% endblock %}
+
+{% block content %}
+<div class="card mx-auto" style="max-width: 700px;">
+    <div class="card-header bg-primary text-white">
+        <h4>AI Symptom Checker</h4>
+        <small>Educational information only. Always consult a healthcare provider.</small>
+    </div>
+    <div class="card-body">
+        <form id="symptom-form">
+            <div class="mb-3">
+                <label for="symptoms" class="form-label">Describe your symptoms:</label>
+                <textarea id="symptoms" rows="4" class="form-control" maxlength="2000" required></textarea>
+                <div id="char-count" class="form-text">0 / 2000 characters</div>
+            </div>
+            <div class="mb-3">
+                <label for="age" class="form-label">Age:</label>
+                <input type="number" id="age" class="form-control" min="0" max="120" required>
+            </div>
+            <div class="mb-3">
+                <label for="gender" class="form-label">Gender:</label>
+                <select id="gender" class="form-select" required>
+                    <option value="">Select...</option>
+                    <option value="female">Female</option>
+                    <option value="male">Male</option>
+                    <option value="other">Other</option>
+                </select>
+            </div>
+            <div class="mb-3">
+                <label for="location" class="form-label">Location of symptoms (optional):</label>
+                <input type="text" id="location" class="form-control">
+            </div>
+            <div class="mb-3">
+                <label for="duration" class="form-label">Duration of symptoms (optional):</label>
+                <input type="text" id="duration" class="form-control">
+            </div>
+            <div class="mb-3">
+                <label for="accompanying" class="form-label">Accompanying symptoms (optional):</label>
+                <input type="text" id="accompanying" class="form-control">
+            </div>
+            <button type="submit" class="btn btn-primary">
+                Analyze Symptoms
+            </button>
+        </form>
+        <div id="result" class="mt-4"></div>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script src="https://cdn.jsdelivr.net/npm/marked/marked.min.js"></script>
+<script>
+    const symptomsInput = document.getElementById('symptoms');
+    const charCount = document.getElementById('char-count');
+    const form = document.getElementById('symptom-form');
+    const resultDiv = document.getElementById('result');
+
+    symptomsInput.addEventListener('input', () => {
+        charCount.textContent = `${symptomsInput.value.length} / 2000 characters`;
+    });
+
+    form.addEventListener('submit', async (e) => {
+        e.preventDefault();
+        resultDiv.innerHTML = '';
+
+        const symptoms = symptomsInput.value.trim();
+        const age = document.getElementById('age').value.trim();
+        const gender = document.getElementById('gender').value;
+        const location = document.getElementById('location').value.trim();
+        const duration = document.getElementById('duration').value.trim();
+        const accompanying = document.getElementById('accompanying').value.trim();
+
+        if (!symptoms || !age || !gender) {
+            resultDiv.innerHTML = `<div class="alert alert-warning">Please fill in all required fields.</div>`;
+            return;
+        }
+
+        resultDiv.innerHTML = '<p>Analyzing symptoms, please wait...</p>';
+
+        try {
+            const response = await fetch('/api/analyze', {
+                method: 'POST',
+                headers: {'Content-Type': 'application/json'},
+                body: JSON.stringify({
+                    symptoms: symptoms,
+                    context: {
+                        age: age,
+                        gender: gender,
+                        location: location,
+                        duration: duration,
+                        accompanying: accompanying
+                    }
+                })
+            });
+            const data = await response.json();
+
+            if(data.success) {
+                let html = `<h5>Analysis</h5><div>${marked.parse(data.analysis)}</div>`;
+                if(data.emergency_warning){
+                    html += `<div class="alert alert-danger">${data.emergency_warning}</div>`;
+                }
+                html += `<div class="alert alert-info"><small>${data.disclaimer}</small></div>`;
+                resultDiv.innerHTML = html;
+            } else {
+                resultDiv.innerHTML = `<div class="alert alert-warning">${data.error || 'Failed to analyze symptoms'}</div>`;
+            }
+        } catch(err) {
+            resultDiv.innerHTML = `<div class="alert alert-danger">Error contacting server. Please try again later.</div>`;
+        }
+    });
+</script>
+{% endblock %}

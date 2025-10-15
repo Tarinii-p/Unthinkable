@@ -1,0 +1,39 @@
+{% extends "base.html" %}
+{% block title %}Profile - Healthcare Symptom Checker{% endblock %}
+{% block content %}
+<h3>Your Profile</h3>
+<p>Account email: {{ current_user.email }}</p>
+<p>Name: {{ current_user.get_full_name() }}</p>
+<p>Consultations done: {{ consultation_count }}</p>
+
+<h4>Your Consultation History</h4>
+<div id="history"></div>
+
+<script>
+async function loadHistory() {
+    const histDiv = document.getElementById('history');
+    histDiv.innerHTML = 'Loading...';
+    try {
+        const res = await fetch('/api/history');
+        const data = await res.json();
+        if (data.success && data.history.length) {
+            let html = '<ul class="list-group">';
+            data.history.forEach(c => {
+                html += `<li class="list-group-item">
+                    <strong>Symptoms:</strong> ${c.symptoms}<br />
+                    <small><strong>Risk:</strong> ${c.risk_level} | <strong>Date:</strong> ${new Date(c.created_at).toLocaleString()}</small>
+                </li>`;
+            });
+            html += '</ul>';
+            histDiv.innerHTML = html;
+        } else {
+            histDiv.textContent = 'No consultation history.';
+        }
+    } catch (e) {
+        histDiv.textContent = 'Failed to load consultation history.';
+    }
+}
+
+window.onload = loadHistory;
+</script>
+{% endblock %}

@@ -1,0 +1,19 @@
+{% extends "base.html" %}
+{% block title %}Home - Healthcare Symptom Checker{% endblock %}
+{% block content %}
+<div class="text-center my-5">
+    <h1>Welcome to Healthcare Symptom Checker</h1>
+    <p class="lead">Get AI-powered educational information about your symptoms.</p>
+    {% if current_user.is_authenticated %}
+        <a href="{{ url_for('chat') }}" class="btn btn-primary btn-lg mt-3">
+            Start Checking Symptoms
+        </a>
+    {% else %}
+        <a href="{{ url_for('auth.register') }}" class="btn btn-success btn-lg me-3 mt-3">Register</a>
+        <a href="{{ url_for('auth.login') }}" class="btn btn-outline-primary btn-lg mt-3">Login</a>
+    {% endif %}
+    <div class="alert alert-warning mt-4">
+        <strong>Important:</strong> This tool is for educational purposes only. It is not a substitute for medical advice.
+    </div>
+</div>
+{% endblock %}

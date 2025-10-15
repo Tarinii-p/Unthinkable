@@ -1,0 +1,42 @@
+body {
+    font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+    background-color: #f8f9fa;
+    color: #212529;
+    margin: 0;
+    padding: 0;
+}
+
+.navbar {
+    margin-bottom: 20px;
+}
+
+.container {
+    max-width: 960px;
+}
+
+textarea {
+    resize: vertical;
+}
+
+#result {
+    white-space: pre-wrap;
+    margin-top: 15px;
+}
+
+.btn {
+    transition: transform 0.2s ease;
+}
+
+.btn:hover {
+    transform: scale(1.05);
+}
+
+/* Flash messages */
+.alert {
+    margin-top: 1rem;
+}
+
+/* Styled consultation history */
+.list-group-item {
+    word-break: break-word;
+}
